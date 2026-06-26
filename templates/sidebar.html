@@ -1,0 +1,59 @@
+{% load static %}
+{% load user_tags %}
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <h4 class="mb-0">
+            <i class="bi bi-gem me-2"></i>Glow Beauty
+        </h4>
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'alertas' %}active{% endif %}" href="{% url 'dashboard:alertas' %}">
+                <i class="bi bi-bell me-2"></i>Alertas
+                {% if total_alertas > 0 %}
+                    <span class="badge bg-danger rounded-pill float-end">{{ total_alertas }}</span>
+                {% endif %}
+            </a>
+        </li>
+        <li class="nav-divider">Inventario</li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'productos' %}active{% endif %}" href="{% url 'productos:lista' %}">
+                <i class="bi bi-box me-2"></i>Productos
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'categorias' %}active{% endif %}" href="{% url 'categorias:lista' %}">
+                <i class="bi bi-tags me-2"></i>Categorias
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'inventario' %}active{% endif %}" href="{% url 'inventario:lista' %}">
+                <i class="bi bi-clipboard-data me-2"></i>Inventario
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.app_name == 'movimientos' %}active{% endif %}" href="{% url 'movimientos:lista' %}">
+                <i class="bi bi-arrow-left-right me-2"></i>Movimientos
+            </a>
+        </li>
+        <li class="nav-divider">Sistema</li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'admin:index' %}" target="_blank">
+                <i class="bi bi-shield-lock me-2"></i>Admin
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'usuarios:logout' %}">
+                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesion
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <small class="text-muted">{{ user.username }} - {{ user|user_role }}</small>
+    </div>
+</nav>
