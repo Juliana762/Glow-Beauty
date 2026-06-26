@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load user_tags %}
+
+{% block title %}Productos{% endblock %}
+{% block page_title %}Gestion de Productos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <div class="input-group" style="max-width: 300px;">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Buscar..." value="{{ query }}">
+            </div>
+            <select name="categoria" class="form-select" style="width: auto;">
+                <option value="">Todas las categorias</option>
+                {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if selected_categoria == cat.id|slugify %}selected{% endif %}>{{ cat.nombre }}</option>
+                {% endfor %}
+            </select>
+            <select name="marca" class="form-select" style="width: auto;">
+                <option value="">Todas las marcas</option>
+                {% for m in marcas %}
+                <option value="{{ m }}" {% if selected_marca == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+            <select name="estado" class="form-select" style="width: auto;">
+                <option value="">Todos los estados</option>
+                <option value="activos" {% if selected_estado == 'activos' %}selected{% endif %}>Activos</option>
+                <option value="inactivos" {% if selected_estado == 'inactivos' %}selected{% endif %}>Inactivos</option>
+            </select>
+            <select name="stock" class="form-select" style="width: auto;">
+                <option value="">Todos los stocks</option>
+                <option value="disponibles" {% if selected_stock == 'disponibles' %}selected{% endif %}>Disponibles</option>
+                <option value="agotados" {% if selected_stock == 'agotados' %}selected{% endif %}>Agotados</option>
+                <option value="stock_bajo" {% if selected_stock == 'stock_bajo' %}selected{% endif %}>Stock Bajo</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i></button>
+        </form>
+    </div>
+    {% if user|user_can_edit %}
+    <a href="{% url 'productos:crear' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo Producto
+    </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Categoria</th>
+                        <th>Precio Venta</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ p.codigo_producto }}</span></td>
+                        <td class="fw-semibold">{{ p.nombre }}</td>
+                        <td>{{ p.marca }}</td>
+                        <td>{{ p.categoria.nombre|default:'-' }}</td>
+                        <td>S/ {{ p.precio_venta|floatformat:2 }}</td>
+                        <td>
+                            {% if p.stock_actual == 0 %}
+                                <span class="badge bg-danger">Agotado</span>
+                            {% elif p.stock_actual <= p.stock_minimo %}
+                                <span class="badge bg-warning text-dark">{{ p.stock_actual }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ p.stock_actual }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.estado %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'productos:detalle' p.id %}" class="btn btn-outline-info">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if user|user_can_edit %}
+                                <a href="{% url 'productos:editar' p.id %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'productos:toggle_estado' p.id %}" class="btn btn-outline-warning">
+                                    <i class="bi bi-toggle-on"></i>
+                                </a>
+                                {% endif %}
+                                {% if user|user_is_admin %}
+                                <a href="{% url 'productos:eliminar' p.id %}" class="btn btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No hay productos registrados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'pagination.html' %}
+    </div>
+</div>
+{% endblock %}

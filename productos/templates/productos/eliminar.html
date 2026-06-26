@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Desactivar Producto{% endblock %}
+{% block page_title %}Confirmar Desactivacion{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-warning">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3 d-block"></i>
+                <h5>Esta seguro de desactivar este producto?</h5>
+                <p class="mb-1"><strong>{{ producto.codigo_producto }} - {{ producto.nombre }}</strong></p>
+                <p class="text-muted small">El producto quedara inactivo pero no se eliminara del sistema.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-toggle-off me-1"></i>Desactivar
+                        </button>
+                        <a href="{% url 'productos:lista' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

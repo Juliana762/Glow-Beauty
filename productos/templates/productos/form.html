@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ accion }} Producto{% endblock %}
+{% block page_title %}{{ accion }} Producto{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.name != 'estado' %}
+                            <div class="col-sm-6">
+                                <label class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <div class="form-check">
+                            {{ form.estado }}
+                            <label class="form-check-label" for="{{ form.estado.id_for_label }}">Producto Activo</label>
+                        </div>
+                    </div>
+                    {% if form.instance.imagen %}
+                    <div class="mb-3">
+                        <label class="form-label">Imagen Actual</label>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ form.instance.imagen.url }}" style="max-height: 80px;" class="rounded">
+                            <a href="{% url 'productos:eliminar_imagen' form.instance.id %}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>{{ accion }}
+                        </button>
+                        <a href="{% url 'productos:lista' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
