@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load user_tags %}
+
+{% block title %}Inventario{% endblock %}
+{% block page_title %}Control de Inventario{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <div class="input-group" style="max-width: 300px;">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control" placeholder="Buscar producto...">
+        </div>
+        <select name="categoria" class="form-select" style="width: auto;">
+            <option value="">Todas las categorias</option>
+            {% for cat in categorias %}
+            <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+            {% endfor %}
+        </select>
+        <select name="filtro" class="form-select" style="width: auto;">
+            <option value="">Todos</option>
+            <option value="disponibles">Disponibles</option>
+            <option value="agotados">Agotados</option>
+            <option value="stock_bajo">Stock Bajo</option>
+        </select>
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i></button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Producto</th>
+                        <th>Categoria</th>
+                        <th>Stock Actual</th>
+                        <th>Stock Min</th>
+                        <th>Stock Max</th>
+                        <th>Ubicacion</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in inventarios %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ inv.producto.codigo_producto }}</span></td>
+                        <td class="fw-semibold">{{ inv.producto.nombre }}</td>
+                        <td>{{ inv.producto.categoria.nombre|default:'-' }}</td>
+                        <td>
+                            {% if inv.stock_actual == 0 %}
+                                <span class="badge bg-danger">{{ inv.stock_actual }}</span>
+                            {% elif inv.stock_actual <= inv.stock_minimo %}
+                                <span class="badge bg-warning text-dark">{{ inv.stock_actual }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ inv.stock_actual }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ inv.stock_minimo }}</td>
+                        <td>{{ inv.stock_maximo }}</td>
+                        <td>{{ inv.ubicacion|default:'-' }}</td>
+                        <td>
+                            {% if inv.stock_actual == 0 %}
+                                <span class="badge bg-danger">Agotado</span>
+                            {% elif inv.stock_actual <= inv.stock_minimo %}
+                                <span class="badge bg-warning text-dark">Stock Bajo</span>
+                            {% else %}
+                                <span class="badge bg-success">Normal</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user|user_can_edit %}
+                            <a href="{% url 'inventario:ajustar' inv.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-gear"></i> Ajustar
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No hay registros de inventario
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'pagination.html' %}
+    </div>
+</div>
+{% endblock %}
