@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard de Inventario{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="stat-label">Total Productos</p>
+                        <h3 class="stat-value">{{ total_productos }}</h3>
+                    </div>
+                    <div class="stat-icon bg-primary">
+                        <i class="bi bi-box text-white"></i>
+                    </div>
+                </div>
+                <small class="text-muted">{{ productos_activos }} activos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="stat-label">Valor Inventario</p>
+                        <h3 class="stat-value">S/ {{ valor_inventario|floatformat:2 }}</h3>
+                    </div>
+                    <div class="stat-icon bg-success">
+                        <i class="bi bi-currency-dollar text-white"></i>
+                    </div>
+                </div>
+                <small class="text-muted">Valor total en compras</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="stat-label">Stock Bajo</p>
+                        <h3 class="stat-value text-warning">{{ productos_stock_bajo }}</h3>
+                    </div>
+                    <div class="stat-icon bg-warning">
+                        <i class="bi bi-exclamation-triangle text-white"></i>
+                    </div>
+                </div>
+                <small class="text-muted">{{ productos_agotados }} agotados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="stat-label">Por Vencer / Vencidos</p>
+                        <h3 class="stat-value text-danger">{{ proximos_vencer }} / {{ vencidos }}</h3>
+                    </div>
+                    <div class="stat-icon bg-danger">
+                        <i class="bi bi-calendar-x text-white"></i>
+                    </div>
+                </div>
+                <small class="text-muted">Proximos / Vencidos</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Productos con Mayor Stock</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos_mas_stock %}
+                        <tr>
+                            <td>{{ p.nombre }}</td>
+                            <td><span class="badge bg-success">{{ p.stock_actual }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Productos con Menor Stock</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos_menos_stock %}
+                        <tr>
+                            <td>{{ p.nombre }}</td>
+                            <td>
+                                {% if p.stock_actual <= p.stock_minimo %}
+                                    <span class="badge bg-warning text-dark">{{ p.stock_actual }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ p.stock_actual }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Categorias mas Usadas</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Productos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categorias_count %}
+                        <tr>
+                            <td>{{ cat.nombre }}</td>
+                            <td><span class="badge bg-info">{{ cat.total_productos }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Marcas mas Registradas</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Marca</th>
+                            <th>Productos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for marca in marcas_count %}
+                        <tr>
+                            <td>{{ marca.marca }}</td>
+                            <td><span class="badge bg-secondary">{{ marca.total }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Productos Recientes</strong>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos_recientes %}
+                        <tr>
+                            <td>{{ p.nombre }}</td>
+                            <td><small>{{ p.fecha_creacion|date:"d/m/Y" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong>Ultimos Movimientos</strong>
+                <a href="{% url 'movimientos:lista' %}" class="btn btn-sm btn-outline-primary">Ver Todos</a>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in ultimos_movimientos %}
+                        <tr>
+                            <td><small>{{ m.fecha|date:"d/m/Y" }}</small></td>
+                            <td>{{ m.producto.nombre }}</td>
+                            <td><span class="badge bg-info">{{ m.tipo_movimiento }}</span></td>
+                            <td>{{ m.cantidad }}</td>
+                            <td><small>{{ m.usuario.username }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-muted">Sin movimientos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

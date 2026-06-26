@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Alertas{% endblock %}
+{% block page_title %}Centro de Alertas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if alertas %}
+                    <div class="list-group">
+                        {% for alerta in alertas %}
+                        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if not alerta.leida %}list-group-item-warning{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    {% if alerta.tipo_alerta == 'stock_bajo' %}
+                                        <i class="bi bi-exclamation-triangle fs-4 text-warning"></i>
+                                    {% elif alerta.tipo_alerta == 'agotado' %}
+                                        <i class="bi bi-x-circle fs-4 text-danger"></i>
+                                    {% elif alerta.tipo_alerta == 'proximo_vencer' %}
+                                        <i class="bi bi-clock fs-4 text-warning"></i>
+                                    {% elif alerta.tipo_alerta == 'vencido' %}
+                                        <i class="bi bi-calendar-x fs-4 text-danger"></i>
+                                    {% elif alerta.tipo_alerta == 'entrada' %}
+                                        <i class="bi bi-box-arrow-in-down fs-4 text-success"></i>
+                                    {% elif alerta.tipo_alerta == 'salida' %}
+                                        <i class="bi bi-box-arrow-up fs-4 text-info"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <strong>{{ alerta.get_tipo_alerta_display }}</strong>
+                                    <p class="mb-0 text-muted small">{{ alerta.mensaje }}</p>
+                                    <small class="text-muted">{{ alerta.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                                </div>
+                            </div>
+                            <div>
+                                {% if not alerta.leida %}
+                                <form method="post" action="{% url 'dashboard:marcar_leida' alerta.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-success btn-sm">
+                                        <i class="bi bi-check-lg"></i> Marcar leida
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <span class="badge bg-secondary">Leida</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-check-circle fs-1 text-success mb-3 d-block"></i>
+                        <h5>No hay alertas pendientes</h5>
+                        <p class="text-muted">Todo esta en orden.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
